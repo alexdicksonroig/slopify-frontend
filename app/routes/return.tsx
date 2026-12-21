@@ -46,9 +46,10 @@ export default function Return() {
 
     const checkStatus = async (): Promise<void> => {
       try {
-        const session = await Api.get<SessionStatus>("session-status", {
-          session_id: sessionId,
-        });
+        const session = await Api.get<SessionStatus>(
+          "session-status",
+          new URLSearchParams({ session_id: sessionId }),
+        );
         if (cancelled) return;
 
         if (

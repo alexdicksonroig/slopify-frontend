@@ -11,19 +11,16 @@ import { Filters, type ProductOption } from "./variants/components/Filters";
 async function loadVariants(request: Request) {
   const searchParams = new URL(request.url).searchParams;
   const options = await Api.get<ProductOption[]>("product-options");
-  const params = Object.fromEntries(
-    options.flatMap(({ optionId }) => {
-      const valueId = searchParams.get(optionId);
-      return valueId === null ? [] : [[optionId, valueId]];
-    }),
-  );
+  const params = new URLSearchParams();
+  for (const { optionId } of options) {
+    for (const valueId of searchParams.getAll(optionId)) {
+      params.append("filter", valueId);
+    }
+  }
   const query = searchParams.get("q")?.trim();
-  if (query) params.q = query;
+  if (query) params.set("q", query);
   const [variantList, products] = await Promise.all([
-    Api.get<VariantListItem[]>(
-      "variants",
-      Object.keys(params).length > 0 ? params : undefined,
-    ),
+    Api.get<VariantListItem[]>("variants", params),
     Api.get<Product[]>("products"),
   ]);
   const variants = await Promise.all(

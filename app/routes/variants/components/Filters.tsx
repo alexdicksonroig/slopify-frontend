@@ -64,9 +64,9 @@ const FilterContent = ({
                   <div key={value.id} className="flex items-center gap-3">
                     <Checkbox
                       id={inputId}
-                      checked={
-                        searchParams.get(option.optionId) === String(value.id)
-                      }
+                      checked={searchParams
+                        .getAll(option.optionId)
+                        .includes(String(value.id))}
                       onChange={(event) =>
                         onFilterChange(
                           option.optionId,
@@ -104,12 +104,10 @@ export function Filters({ children, options, resultCount }: FiltersProps) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const activeFilters = options.flatMap((option) => {
-    const selectedValueId = searchParams.get(option.optionId);
-    const selectedValue = option.possibleValues.find(
-      (value) => String(value.id) === selectedValueId,
-    );
-
-    return selectedValue ? [{ option, value: selectedValue }] : [];
+    const selectedValueIds = searchParams.getAll(option.optionId);
+    return option.possibleValues
+      .filter((value) => selectedValueIds.includes(String(value.id)))
+      .map((value) => ({ option, value }));
   });
 
   const handleSortChange = (sort: string) => {
@@ -127,13 +125,13 @@ export function Filters({ children, options, resultCount }: FiltersProps) {
   ) => {
     setSearchParams((currentParams) => {
       const nextParams = new URLSearchParams(currentParams);
-      const optionKey = optionId;
+      const remainingValueIds = nextParams
+        .getAll(optionId)
+        .filter((id) => id !== String(valueId));
 
-      if (checked) {
-        nextParams.set(optionKey, String(valueId));
-      } else if (nextParams.get(optionKey) === String(valueId)) {
-        nextParams.delete(optionKey);
-      }
+      nextParams.delete(optionId);
+      for (const id of remainingValueIds) nextParams.append(optionId, id);
+      if (checked) nextParams.append(optionId, String(valueId));
 
       return nextParams;
     });
@@ -283,7 +281,7 @@ export function Filters({ children, options, resultCount }: FiltersProps) {
               <div className="flex flex-wrap items-center gap-2 px-page-gap pb-4 lg:px-0">
                 {activeFilters.map(({ option, value }) => (
                   <Chip
-                    key={option.id}
+                    key={`${option.id}-${value.id}`}
                     removable
                     onClick={() =>
                       handleFilterChange(option.optionId, value.id, false)

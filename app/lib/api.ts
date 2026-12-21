@@ -9,11 +9,11 @@ const baseOrigin = env.VITE_API_URL;
 async function request<T>(
   method: "GET" | "POST",
   path: string,
-  params?: Record<string, string>,
+  params?: URLSearchParams,
   body?: unknown,
 ): Promise<T> {
   const url = new URL(path, baseOrigin);
-  if (params) url.search = new URLSearchParams(params).toString();
+  if (params) url.search = params.toString();
 
   const response = await fetch(url, {
     method,
@@ -35,10 +35,8 @@ async function request<T>(
   return (await response.json()) as T;
 }
 
-export const get = <T = unknown>(
-  path: string,
-  params?: Record<string, string>,
-) => request<T>("GET", path, params);
+export const get = <T = unknown>(path: string, params?: URLSearchParams) =>
+  request<T>("GET", path, params);
 
 export const post = <T = unknown>(path: string, body?: unknown) =>
   request<T>("POST", path, undefined, body);
