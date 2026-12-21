@@ -1,5 +1,5 @@
+import { DisplayPrice } from "@app/components/display-price";
 import { useLanguage, useTranslate } from "@app/i18n";
-import { formatMoney } from "@app/lib/currency";
 import { localize } from "@app/lib/localized-text";
 import type { Product } from "@app/lib/product";
 import type { Variant } from "@app/lib/variant";
@@ -49,11 +49,17 @@ export function VariantCard({ product, variant, className }: VariantCardProps) {
             .map(({ value }) => localize(value.label, language))
             .join(", ")}
         </p>
-        <p className="mt-1 text-sm font-semibold leading-8 text-neutral-950 sm:text-base">
-          {isAvailable
-            ? formatMoney(unitAmount, currency)
-            : t("product.unavailable")}
-        </p>
+        {isAvailable ? (
+          <DisplayPrice
+            unitAmount={unitAmount}
+            currency={currency}
+            className="mt-2 text-xl text-neutral-950 sm:text-2xl"
+          />
+        ) : (
+          <p className="mt-1 text-sm font-semibold leading-8 text-neutral-950 sm:text-base">
+            {t("product.unavailable")}
+          </p>
+        )}
       </div>
     </article>
   );

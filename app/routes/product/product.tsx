@@ -1,4 +1,5 @@
 import { Breadcrumb } from "@app/components/breadcrumb";
+import { DisplayPrice } from "@app/components/display-price";
 import { QuantitySelector } from "@app/components/quantity-selector";
 import { useLanguage, useTranslate } from "@app/i18n";
 import { get } from "@app/lib/api";
@@ -154,9 +155,17 @@ export default function ProductPage() {
                 </p>
               </div>
             </div>
-            <p className="text-3xl font-semibold tracking-[-0.03em] tabular-nums text-neutral-950">
-              {price}
-            </p>
+            {hasPrice ? (
+              <DisplayPrice
+                unitAmount={unitAmount}
+                currency={currency}
+                className="text-4xl text-neutral-950"
+              />
+            ) : (
+              <p className="text-3xl font-semibold tracking-[-0.03em] text-neutral-950">
+                {price}
+              </p>
+            )}
           </header>
 
           <ProductOptions
