@@ -1,7 +1,7 @@
 // NOT REVISED ENTIRE FILE
 
 import { QuantitySelector } from "@app/components/quantity-selector";
-import { useTranslate } from "@app/i18n";
+import { useLanguage, useTranslate } from "@app/i18n";
 import { deleteProductFromCartUseCase } from "@app/lib/cart/application/delete-product-from-cart.use-case";
 import { updateCartItemQuantityUseCase } from "@app/lib/cart/application/update-cart-item-quantity.use-case";
 import type { Cart, CartItem } from "@app/lib/cart/domain/cart.entity";
@@ -23,6 +23,7 @@ export function CartItemList({
   editable = false,
 }: CartItemListProps) {
   const t = useTranslate();
+  const { localizePath } = useLanguage();
 
   const changeQuantity = async (item: CartItem, quantity: number) => {
     if (quantity < 1) return;
@@ -43,7 +44,9 @@ export function CartItemList({
       )}
     >
       {cart.map((item) => {
-        const productUrl = `/product/${item.productId}/${item.variantId}`;
+        const productUrl = localizePath(
+          `/product/${item.productId}/${item.variantId}`,
+        );
 
         return (
           <li

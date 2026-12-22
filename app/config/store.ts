@@ -19,7 +19,7 @@ type StoreConfig = {
 export const storeConfig: StoreConfig = {
   name: "Roig Parals",
   logoUrl: "/assets/roig-parals-logo-dark.png",
-  defaultLanguage: "ca-ES",
+  defaultLanguage: "en-US",
   locale: "es-ES",
   currency: "EUR",
   freeShippingThresholdInCents: 3000,

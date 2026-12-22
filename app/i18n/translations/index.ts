@@ -57,4 +57,4 @@ export const translations = {
   "zh-TW": zhTw,
 } satisfies Record<string, TranslationDictionary>;
 
-export type Language = string;
+export type Language = keyof typeof translations;

@@ -1,5 +1,5 @@
 import { OrderTotals } from "@app/components/order-totals";
-import { useTranslate } from "@app/i18n";
+import { useLanguage, useTranslate } from "@app/i18n";
 import { useCart } from "@app/lib/context/cart.context";
 import { formatMoney } from "@app/lib/currency";
 import { buttonVariants, Drawer, Icon, Overlay } from "@library";
@@ -14,6 +14,7 @@ export function CartDrawer({
   onClose: () => void;
 }) {
   const t = useTranslate();
+  const { localizePath } = useLanguage();
   const { cart, setCart } = useCart();
 
   return (
@@ -57,7 +58,7 @@ export function CartDrawer({
               total={formatMoney(cart.orderTotalInCents, cart.currency)}
             />
             <Link
-              to="/checkout"
+              to={localizePath("/checkout")}
               prefetch="intent"
               onClick={onClose}
               className={buttonVariants({

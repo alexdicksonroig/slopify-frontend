@@ -64,7 +64,7 @@ export async function clientLoader(args: ProductLoaderArgs) {
 
 export default function ProductPage() {
   const t = useTranslate();
-  const { language } = useLanguage();
+  const { language, localizePath } = useLanguage();
   const { cart, setCart, openCart } = useCart();
   const { product, variant, variants, recommendations } =
     useLoaderData<typeof clientLoader>();
@@ -111,7 +111,7 @@ export default function ProductPage() {
     <div className="mx-auto flex w-full max-w-page flex-1 flex-col px-page-gap pt-page-top pb-page-bottom">
       <Breadcrumb
         items={[
-          { label: t("breadcrumb.home"), to: "/" },
+          { label: t("breadcrumb.home"), to: localizePath("/") },
           { label: product.name },
         ]}
       />
@@ -173,7 +173,7 @@ export default function ProductPage() {
             variant={variant}
             productName={product.name}
             onChange={(variantId) =>
-              navigate(`/product/${product.id}/${variantId}`)
+              navigate(localizePath(`/product/${product.id}/${variantId}`))
             }
           />
 

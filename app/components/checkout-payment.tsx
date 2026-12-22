@@ -7,7 +7,7 @@ import {
   getCheckoutKey,
   getStripe,
 } from "@app/lib/stripe";
-import { Button, Input, Label, LoadingCircle, Skeleton } from "@library";
+import { Button, Input, Label, Skeleton } from "@library";
 import {
   CheckoutElementsProvider,
   PaymentElement,
@@ -99,6 +99,7 @@ const PaymentDetails = ({
   checkout: StripeCheckoutElementsValue;
 }) => {
   const t = useTranslate();
+  const { localizePath } = useLanguage();
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -119,6 +120,8 @@ const PaymentDetails = ({
       const confirmResult = await checkout.confirm({
         email,
         redirect: "always",
+        // Includes the language basename, so Stripe returns to the same language
+        returnUrl: `${window.location.origin}${localizePath("/return")}?session_id=${checkout.id}`,
       });
       if (confirmResult.type === "error") {
         setMessage(confirmResult.error.message);
@@ -167,11 +170,9 @@ const PaymentDetails = ({
           </p>
         )}
         <Button disabled={isLoading} size="xl" className="w-full">
-          {isLoading ? (
-            <LoadingCircle size="sm" label={t("app.loading")} />
-          ) : (
-            t("checkout.pay-now", { amount: checkout.total.total.amount })
-          )}
+          {isLoading
+            ? t("app.loading")
+            : t("checkout.pay-now", { amount: checkout.total.total.amount })}
         </Button>
       </div>
     </form>

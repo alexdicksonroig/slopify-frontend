@@ -1,12 +1,12 @@
 import { OrderTotals } from "@app/components/order-totals";
 import { PageTitle } from "@app/components/page-title";
-import { useTranslate } from "@app/i18n";
+import { useLanguage, useTranslate } from "@app/i18n";
 import * as Api from "@app/lib/api";
 import { clearCartUseCase } from "@app/lib/cart/application/clear-cart.use-case";
 import type { CartItem } from "@app/lib/cart/domain/cart.entity";
 import { useCart } from "@app/lib/context/cart.context";
 import { formatMoney } from "@app/lib/currency";
-import { Button, Icon, LoadingCircle } from "@library";
+import { Button, Icon } from "@library";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 
@@ -25,6 +25,7 @@ type OrderSnapshot = {
 
 export default function Return() {
   const t = useTranslate();
+  const { localizePath } = useLanguage();
   const navigate = useNavigate();
   const { cart, setCart } = useCart();
   const [searchParams] = useSearchParams();
@@ -93,14 +94,7 @@ export default function Return() {
     return (
       <div className="flex flex-1 items-center justify-center p-page-gap">
         <div className="text-center">
-          <LoadingCircle
-            size="lg"
-            label={t("return.checking")}
-            className="mx-auto text-neutral-950"
-          />
-          <p className="mt-5 text-base text-neutral-600">
-            {t("return.checking")}
-          </p>
+          <p className="text-base text-neutral-600">{t("return.checking")}</p>
         </div>
       </div>
     );
@@ -116,7 +110,7 @@ export default function Return() {
           <PageTitle className="mt-6">{t("return.error-title")}</PageTitle>
           <p className="mt-3 text-base text-neutral-600">{t("return.error")}</p>
           <Button
-            onClick={() => navigate("/checkout")}
+            onClick={() => navigate(localizePath("/checkout"))}
             size="xl"
             className="mt-8"
           >
@@ -195,7 +189,7 @@ export default function Return() {
       ) : null}
 
       <div className="mt-12 border-t border-neutral-200 pt-8">
-        <Button onClick={() => navigate("/")} size="xl">
+        <Button onClick={() => navigate(localizePath("/"))} size="xl">
           {t("return.continue")}
         </Button>
       </div>

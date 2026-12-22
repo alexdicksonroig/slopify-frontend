@@ -1,20 +1,20 @@
 import { CartDrawer } from "@app/components/cart-drawer";
 import { storeConfig } from "@app/config/store";
-import { useTranslate } from "@app/i18n";
+import { useLanguage, useTranslate } from "@app/i18n";
 import { getCartItemCountUseCase } from "@app/lib/cart/application/get-cart-item-count.use-case";
 import { useCart } from "@app/lib/context/cart.context";
 import { formatMoney } from "@app/lib/currency";
 import { SearchForm } from "@app/routes/variants/components/SearchForm";
-import { Badge, Button, cn, Icon, LoadingCircle } from "@library";
+import { Badge, Button, cn, Icon } from "@library";
 import { useEffect, useId, useState } from "react";
-import { Link, Outlet, useLocation, useNavigation } from "react-router";
+import { Link, Outlet, useLocation } from "react-router";
 import Footer from "./footer";
 
 export default function Example() {
   const t = useTranslate();
+  const { localizePath } = useLanguage();
   const { cart, isCartOpen: cartOpen, openCart, closeCart } = useCart();
-  const navigation = useNavigation();
-  const isVariantsPage = useLocation().pathname === "/";
+  const isVariantsPage = useLocation().pathname === localizePath("/");
   const searchPanelId = useId();
   const [searchOpen, setSearchOpen] = useState(false);
   const [showFirstText, setShowFirstText] = useState(true);
@@ -90,7 +90,7 @@ export default function Example() {
             <div className="flex items-center">
               {/* Logo */}
               <Link
-                to="/"
+                to={localizePath("/")}
                 className="inline-flex h-12 w-auto items-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
                 <span className="sr-only">{t("header.company")}</span>
@@ -180,17 +180,6 @@ export default function Example() {
       </main>
       <Footer />
       <CartDrawer open={cartOpen} onClose={closeCart} />
-      {navigation.state !== "idle" && (
-        <output
-          aria-label={t("app.loading")}
-          className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center"
-        >
-          <LoadingCircle
-            size="lg"
-            className="text-neutral-950 dark:text-white"
-          />
-        </output>
-      )}
     </div>
   );
 }

@@ -1,10 +1,11 @@
 import { PageTitle } from "@app/components/page-title";
-import { useTranslate } from "@app/i18n";
+import { useLanguage, useTranslate } from "@app/i18n";
 import { Button } from "@library";
 import { useNavigate } from "react-router";
 
 export default function NotFound() {
   const t = useTranslate();
+  const { localizePath } = useLanguage();
   const navigate = useNavigate();
 
   return (
@@ -18,7 +19,7 @@ export default function NotFound() {
         variant="default"
         size="xl"
         className="mt-8"
-        onClick={() => navigate("/")}
+        onClick={() => navigate(localizePath("/"))}
       >
         {t("error.back-home")}
       </Button>

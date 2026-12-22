@@ -15,7 +15,7 @@ type VariantCardProps = {
 
 export function VariantCard({ product, variant, className }: VariantCardProps) {
   const t = useTranslate();
-  const { language } = useLanguage();
+  const { language, localizePath } = useLanguage();
   const { unitAmount, currency } = variant;
   const isAvailable = unitAmount !== null && currency !== null;
 
@@ -24,7 +24,7 @@ export function VariantCard({ product, variant, className }: VariantCardProps) {
       <div className="relative">
         <Link
           className="block overflow-hidden rounded"
-          to={`/product/${product.id}/${variant.id}`}
+          to={localizePath(`/product/${product.id}/${variant.id}`)}
         >
           {variant.thumbnailUrl ? (
             <img

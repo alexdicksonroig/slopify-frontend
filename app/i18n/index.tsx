@@ -1,6 +1,4 @@
 import { storeConfig } from "@app/config/store";
-import * as Api from "@app/lib/api";
-import { LoadingCircle } from "@library";
 import {
   createContext,
   type PropsWithChildren,
@@ -8,8 +6,8 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
 } from "react";
+import { useLocation, useNavigate } from "react-router";
 import {
   type Language,
   type TranslationKey,
@@ -20,15 +18,16 @@ export type { Language, TranslationKey } from "./translations";
 
 type Replacements = Record<string, string | number>;
 type Translate = (key: TranslationKey, replacements?: Replacements) => string;
+export type LanguageOption = { label: string; value: Language };
 
 type LanguageContextValue = {
   language: Language;
   setLanguage: (language: Language) => void;
-  languageOptions: { label: string; value: Language }[];
+  languageOptions: LanguageOption[];
+  localizePath: (path: string) => string;
 };
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
-const LANGUAGE_STORAGE_KEY = "language";
 
 function interpolate(text: string, replacements?: Replacements): string {
   return text.replaceAll(/\$\{([^${}]*)\}/g, (placeholder, key: string) =>
@@ -36,69 +35,57 @@ function interpolate(text: string, replacements?: Replacements): string {
   );
 }
 
-// Picks the first browser language we have translations for, matching e.g. "es" to "es-ES"
-function getBrowserLanguage(): Language | undefined {
-  const supported = Object.keys(translations);
-  for (const browserLanguage of navigator.languages) {
-    const match =
-      supported.find((code) => code === browserLanguage) ??
-      supported.find(
-        (code) => code.split("-")[0] === browserLanguage.split("-")[0],
-      );
-    if (match) return match;
-  }
+export function isLanguage(code: string | undefined): code is Language {
+  return code !== undefined && Object.hasOwn(translations, code);
 }
 
-export function LanguageProvider({ children }: PropsWithChildren) {
-  const [language, setLanguageState] = useState<Language>();
-  const [languageOptions, setLanguageOptions] = useState<
-    { label: string; value: Language }[]
-  >([]);
+// Every URL starts with the language ("/es-ES/product/1/2"); "/" redirects to the default
+export function getLanguageFromPath(pathname: string): Language {
+  const segment = pathname.split("/")[1];
+  return isLanguage(segment) ? segment : storeConfig.defaultLanguage;
+}
 
-  useEffect(() => {
-    Api.get<{ supportedLanguages: { code: string; label: string }[] }>(
-      "site-settings",
-    )
-      .then(({ supportedLanguages }) => {
-        const options = supportedLanguages.map(({ code, label }) => ({
-          label,
-          value: code,
-        }));
-        setLanguageOptions(options);
-      })
-      .catch(() => {
-        setLanguageOptions([]);
-      });
-  }, []);
+function stripLanguage(pathname: string): string {
+  const segment = pathname.split("/")[1];
+  return isLanguage(segment)
+    ? pathname.slice(segment.length + 1) || "/"
+    : pathname;
+}
 
-  useEffect(() => {
-    const storedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    setLanguageState(
-      storedLanguage ?? getBrowserLanguage() ?? storeConfig.defaultLanguage,
-    );
-  }, []);
+function localizePath(path: string, language: Language): string {
+  return path === "/" ? `/${language}` : `/${language}${path}`;
+}
 
+export function LanguageProvider({
+  children,
+  languageOptions,
+}: PropsWithChildren<{ languageOptions: LanguageOption[] }>) {
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  const language = getLanguageFromPath(pathname);
+
+  // Hydration keeps the server's <html lang>, which is wrong on the SPA fallback page
   useEffect(() => {
-    if (language) document.documentElement.lang = language;
+    document.documentElement.lang = language;
   }, [language]);
 
-  const setLanguage = useCallback((nextLanguage: Language) => {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLanguage);
-    setLanguageState(nextLanguage);
-  }, []);
-
-  const value = useMemo(
-    () => language && { language, setLanguage, languageOptions },
-    [language, setLanguage, languageOptions],
+  const setLanguage = useCallback(
+    (nextLanguage: Language) =>
+      navigate(
+        `${localizePath(stripLanguage(pathname), nextLanguage)}${search}${hash}`,
+      ),
+    [navigate, pathname, search, hash],
   );
 
-  if (!value) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-white dark:bg-neutral-950">
-        <LoadingCircle size="lg" className="text-neutral-950 dark:text-white" />
-      </div>
-    );
-  }
+  const value = useMemo(
+    () => ({
+      language,
+      setLanguage,
+      languageOptions,
+      localizePath: (path: string) => localizePath(path, language),
+    }),
+    [language, setLanguage, languageOptions],
+  );
 
   return (
     <LanguageContext.Provider value={value}>
@@ -120,11 +107,7 @@ export function useTranslate(): Translate {
 
   return useCallback(
     (key, replacements) =>
-      interpolate(
-        (translations[language as keyof typeof translations] ??
-          translations["en-US"])[key],
-        replacements,
-      ),
+      interpolate(translations[language][key], replacements),
     [language],
   );
 }

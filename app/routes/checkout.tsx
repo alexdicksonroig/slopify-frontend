@@ -1,12 +1,13 @@
 import { CheckoutPayment } from "@app/components/checkout-payment";
 import { PageTitle } from "@app/components/page-title";
-import { useTranslate } from "@app/i18n";
+import { useLanguage, useTranslate } from "@app/i18n";
 import { useCart } from "@app/lib/context/cart.context";
 import { buttonVariants } from "@library";
 import { Link } from "react-router";
 
 export default function Checkout() {
   const t = useTranslate();
+  const { localizePath } = useLanguage();
   const { cart } = useCart();
 
   return (
@@ -18,7 +19,7 @@ export default function Checkout() {
         <>
           <p className="text-base text-neutral-500">{t("cart.empty")}</p>
           <Link
-            to="/"
+            to={localizePath("/")}
             className={buttonVariants({ variant: "link", className: "mt-6" })}
           >
             {t("return.continue")}

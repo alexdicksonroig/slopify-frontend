@@ -1,4 +1,4 @@
-import { useLanguage, useTranslate } from "@app/i18n";
+import { type Language, useLanguage, useTranslate } from "@app/i18n";
 import { Select } from "@library";
 
 export function LanguageSelect({ className }: { className?: string }) {
@@ -10,7 +10,7 @@ export function LanguageSelect({ className }: { className?: string }) {
   return (
     <Select
       value={language}
-      onChange={setLanguage}
+      onChange={(value) => setLanguage(value as Language)}
       options={languageOptions}
       placeholder={t("header.language")}
       icon="globe"

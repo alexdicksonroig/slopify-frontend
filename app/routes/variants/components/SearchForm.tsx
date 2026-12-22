@@ -1,5 +1,5 @@
 // Not reviewed
-import { useTranslate } from "@app/i18n";
+import { useLanguage, useTranslate } from "@app/i18n";
 import { Button, Debounce, Icon, Input } from "@library";
 import { useMemo, useRef } from "react";
 import { Form, useSearchParams, useSubmit } from "react-router";
@@ -10,6 +10,7 @@ type SearchFormProps = {
 
 export function SearchForm({ onClose }: SearchFormProps) {
   const t = useTranslate();
+  const { localizePath } = useLanguage();
   const submit = useSubmit();
   const [searchParams] = useSearchParams();
   const query = searchParams.get("q") ?? "";
@@ -27,7 +28,7 @@ export function SearchForm({ onClose }: SearchFormProps) {
   return (
     <Form
       method="get"
-      action="/"
+      action={localizePath("/")}
       role="search"
       onSubmit={() =>
         document.activeElement instanceof HTMLElement &&

@@ -2,9 +2,14 @@ import { AgeVerificationDialog } from "@app/components/age-verification-dialog";
 import { CookieBanner } from "@app/components/cookie-banner";
 import { PageTitle } from "@app/components/page-title";
 import { storeConfig } from "@app/config/store";
-import { LanguageProvider, useTranslate } from "@app/i18n";
+import {
+  getLanguageFromPath,
+  isLanguage,
+  LanguageProvider,
+  useTranslate,
+} from "@app/i18n";
+import { get } from "@app/lib/api";
 import { CartProvider } from "@app/lib/context/cart.context";
-import { LoadingCircle } from "@library";
 import {
   isRouteErrorResponse,
   Links,
@@ -12,6 +17,8 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
+  useRouteLoaderData,
 } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -22,9 +29,24 @@ export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://api.stripe.com" },
 ];
 
+// Runs at build time, so the language list is baked into every page
+export async function loader() {
+  const { supportedLanguages } = await get<{
+    supportedLanguages: { code: string; label: string }[];
+  }>("site-settings");
+  return {
+    languageOptions: supportedLanguages.flatMap(({ code, label }) =>
+      isLanguage(code) ? [{ label, value: code }] : [],
+    ),
+  };
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
+  const data = useRouteLoaderData<typeof loader>("root");
+  const { pathname } = useLocation();
+
   return (
-    <html lang={storeConfig.defaultLanguage}>
+    <html lang={getLanguageFromPath(pathname)}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -32,7 +54,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        <LanguageProvider>
+        <LanguageProvider languageOptions={data?.languageOptions ?? []}>
           <CartProvider>{children}</CartProvider>
         </LanguageProvider>
         <ScrollRestoration />
@@ -41,19 +63,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
     </html>
   );
 }
-export function HydrateFallback() {
-  const t = useTranslate();
-
-  return (
-    <output
-      aria-label={t("app.loading")}
-      className="flex min-h-screen items-center justify-center bg-white dark:bg-neutral-950"
-    >
-      <LoadingCircle size="lg" className="text-neutral-950 dark:text-white" />
-    </output>
-  );
-}
-
 export default function App() {
   return (
     <>
