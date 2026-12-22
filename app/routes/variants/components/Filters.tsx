@@ -269,9 +269,6 @@ export function Filters({ children, options, resultCount }: FiltersProps) {
                 size="sm"
                 itemClassName="border-b-0"
               />
-              <p className="text-sm text-muted-foreground">
-                {t("filters.product-count", { count: resultCount })}
-              </p>
             </div>
           </aside>
 
@@ -302,6 +299,9 @@ export function Filters({ children, options, resultCount }: FiltersProps) {
               </div>
             )}
             {children}
+            <p className="mt-3 hidden text-sm text-muted-foreground lg:block">
+              {t("filters.product-count", { count: resultCount })}
+            </p>
           </div>
         </div>
       </div>
