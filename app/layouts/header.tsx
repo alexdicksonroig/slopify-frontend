@@ -1,4 +1,5 @@
 import { CartDrawer } from "@app/components/cart-drawer";
+import { LanguageSelect } from "@app/components/language-select";
 import { storeConfig } from "@app/config/store";
 import { useLanguage, useTranslate } from "@app/i18n";
 import { getCartItemCountUseCase } from "@app/lib/cart/application/get-cart-item-count.use-case";
@@ -37,12 +38,12 @@ export default function Example() {
       <header
         className={cn(
           "relative",
-          showAnnouncement ? "bg-neutral-100" : "bg-white",
+          showAnnouncement ? "bg-neutral-950" : "bg-white",
         )}
       >
         <title>{storeConfig.name}</title>
         {showAnnouncement && (
-          <div className="relative flex min-h-[42px] items-center overflow-hidden px-12 text-sm text-neutral-600">
+          <div className="relative flex min-h-[42px] items-center overflow-hidden px-12 text-sm text-white">
             <div
               className={cn(
                 "absolute inset-0 flex items-center justify-center px-12 text-center transition-all duration-100 ease-linear visible opacity-100",
@@ -68,12 +69,13 @@ export default function Example() {
                 {t("header.tax")}
               </p>
             </div>
+            <LanguageSelect className="absolute left-page-gap z-10 hidden text-white hover:text-white sm:inline-flex" />
             <Button
               type="button"
               onClick={() => setShowAnnouncement(false)}
               variant="ghost"
               size="icon"
-              className="absolute right-page-gap text-neutral-950"
+              className="absolute right-page-gap text-white hover:bg-white/10 hover:text-white"
             >
               <Icon icon="x" size="sm" />
               <span className="sr-only">{t("header.close-announcement")}</span>
