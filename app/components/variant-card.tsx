@@ -18,6 +18,7 @@ export function VariantCard({ product, variant, className }: VariantCardProps) {
   const { language, localizePath } = useLanguage();
   const { unitAmount, currency } = variant;
   const isAvailable = unitAmount !== null && currency !== null;
+  const isSoldOut = isAvailable && variant.stock < 1;
 
   return (
     <article className={cn("group min-w-0", className)}>
@@ -39,6 +40,11 @@ export function VariantCard({ product, variant, className }: VariantCardProps) {
           )}
         </Link>
         <VariantCartAction product={product} variant={variant} />
+        {isSoldOut && (
+          <span className="absolute right-3 bottom-3 rounded-full bg-neutral-200 px-2 py-0.5 text-xs font-medium text-neutral-700">
+            {t("product.out-of-stock")}
+          </span>
+        )}
       </div>
       <div className="block p-page-gap">
         <h3 className="truncate text-base font-medium text-neutral-950 sm:text-lg">

@@ -20,10 +20,10 @@ export function VariantCartAction({
   const [isAdding, setIsAdding] = useState(false);
   const { unitAmount, currency, stock } = variant;
 
-  if (unitAmount === null || currency === null) return null;
+  if (unitAmount === null || currency === null || stock < 1) return null;
 
   const handleAddToCart = async () => {
-    if (!cart || stock < 1) return;
+    if (!cart) return;
 
     setIsAdding(true);
     setCart(
@@ -49,7 +49,7 @@ export function VariantCartAction({
       variant="surface"
       size="icon-sm"
       aria-label={`${t("product.add-to-bag")}: ${product.name}`}
-      disabled={!cart || isAdding || stock < 1}
+      disabled={!cart || isAdding}
       onClick={handleAddToCart}
       className="absolute right-3 bottom-3 size-6 rounded-full bg-neutral-200 text-neutral-950 hover:bg-neutral-300 after:absolute after:-inset-2.5"
     >
