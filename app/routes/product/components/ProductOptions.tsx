@@ -40,7 +40,7 @@ export function ProductOptions({
       <div
         role="radiogroup"
         aria-labelledby={labelId}
-        className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+        className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2"
       >
         {variants.map((item) => {
           const isInStock = item.stock > 0;
@@ -48,7 +48,7 @@ export function ProductOptions({
             <label
               key={item.id}
               className={cn(
-                "flex cursor-pointer flex-col gap-0.5 rounded-lg border border-input p-3 transition-colors hover:border-neutral-400",
+                "flex cursor-pointer items-center gap-3 rounded-lg border border-input p-3 transition-colors hover:border-neutral-400",
                 "has-checked:border-primary has-checked:outline has-checked:outline-primary",
                 "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
               )}
@@ -61,22 +61,33 @@ export function ProductOptions({
                 onChange={() => onChange(item.id)}
                 className="sr-only"
               />
-              <span className="text-sm font-semibold text-neutral-950">
-                {valueLabel(item)}
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-sm font-semibold text-neutral-950">
+                  {valueLabel(item)}
+                </span>
+                <span className="text-sm tabular-nums text-neutral-950">
+                  {item.unitAmount !== null && item.currency !== null
+                    ? formatMoney(item.unitAmount, item.currency)
+                    : t("product.unavailable")}
+                </span>
+                <span
+                  className={cn(
+                    "text-xs",
+                    isInStock ? "text-emerald-700" : "text-neutral-500",
+                  )}
+                >
+                  {isInStock
+                    ? t("product.in-stock")
+                    : t("product.not-available")}
+                </span>
               </span>
-              <span className="text-sm tabular-nums text-neutral-950">
-                {item.unitAmount !== null && item.currency !== null
-                  ? formatMoney(item.unitAmount, item.currency)
-                  : t("product.unavailable")}
-              </span>
-              <span
-                className={cn(
-                  "text-xs",
-                  isInStock ? "text-emerald-700" : "text-neutral-500",
-                )}
-              >
-                {isInStock ? t("product.in-stock") : t("product.not-available")}
-              </span>
+              {item.thumbnailUrl && (
+                <img
+                  src={item.thumbnailUrl}
+                  alt=""
+                  className="h-14 w-11 shrink-0 object-contain"
+                />
+              )}
             </label>
           );
         })}
